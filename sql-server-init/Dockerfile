@@ -1,4 +1,4 @@
-# syntax=docker/dockerfile:1.20
+# syntax=docker/dockerfile:1.26
 
 # see https://github.com/microsoft/mssql-docker
 # see https://hub.docker.com/r/microsoft/mssql-server

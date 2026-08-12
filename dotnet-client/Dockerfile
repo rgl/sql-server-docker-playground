@@ -1,4 +1,4 @@
-# syntax=docker/dockerfile:1.20
+# syntax=docker/dockerfile:1.26
 
 FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
 WORKDIR /build

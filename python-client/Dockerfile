@@ -1,4 +1,4 @@
-# syntax=docker/dockerfile:1.20
+# syntax=docker/dockerfile:1.26
 
 FROM debian:13-slim
 WORKDIR /app

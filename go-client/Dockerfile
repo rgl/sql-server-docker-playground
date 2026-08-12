@@ -1,6 +1,6 @@
-# syntax=docker/dockerfile:1.20
+# syntax=docker/dockerfile:1.26
 
-FROM golang:1.25.4 AS build
+FROM golang:1.26.5 AS build
 WORKDIR /build
 COPY go.* .
 RUN go mod download
