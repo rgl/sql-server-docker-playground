@@ -1,0 +1,55 @@
+name: build
+on:
+  push:
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: ubuntu-26.04
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+      - name: Build
+        run: |
+          set -euxo pipefail
+          docker compose build
+      - name: Test
+        run: |
+          set -euxo pipefail
+
+          # create (and leave running in background).
+          docker compose up --detach
+
+          # wait for sql-server to be healthy.
+          while [ "$(docker inspect "$(docker compose ps -aq sql-server)" --format='{{.State.Health.Status}}')" != "healthy" ]; do
+            if [ "$(docker inspect "$(docker compose ps -aq sql-server)" --format='{{.State.Status}}')" != "running" ]; then
+              echo "ERROR: sql-server has failed to start."
+              docker compose logs
+              exit 1
+            fi
+            sleep 5
+          done
+
+          # show the test services logs.
+          services=(
+            sql-server-init
+            dotnet-client
+            go-client
+            java-client
+            python-client
+          )
+          failed_services=()
+          for service in "${services[@]}"; do
+            if ! docker compose wait "$service" 2>&1; then
+              if [ "$(docker inspect "$(docker compose ps -aq "$service")" --format='{{.State.Status}},{{.State.ExitCode}}')" != "exited,0" ]; then
+                failed_services+=("$service")
+              fi
+            fi
+            docker compose logs "$service"
+          done | grep -v 'no containers for project'
+          if [ "${#failed_services[@]}" -gt 0 ]; then
+            echo "ERROR: The following services failed: ${failed_services[*]}"
+            exit 1
+          fi
+
+          # destroy.
+          docker compose down --volumes --remove-orphans --timeout=0

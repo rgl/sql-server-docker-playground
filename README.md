@@ -1,5 +1,7 @@
 # About
 
+[![build](https://github.com/rgl/sql-server-docker-playground/actions/workflows/build.yml/badge.svg)](https://github.com/rgl/sql-server-docker-playground/actions/workflows/build.yml)
+
 This is a SQL Server Docker playground.
 
 Also see the SQL Server Windows playground at https://github.com/rgl/sql-server-vagrant.
